@@ -20,7 +20,7 @@ public abstract class Ordination {
     /// <summary>
     /// Antal hele dage mellem startdato og slutdato. Inklusiv start, eksklusiv slut.
     /// </summary>
-    public int antalDage() {
+    public int antalDage() { //UNIT TEST
         return (slutDen - startDen).Days;
     }
 

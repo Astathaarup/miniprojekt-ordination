@@ -23,7 +23,7 @@ public class DagligFast : Ordination {
 		return base.antalDage() * doegnDosis();
 	}
 
-	public override double doegnDosis() {
+	public override double doegnDosis() { //UNIT TEST
 		double dagligDosis = MorgenDosis.antal
 							+ MiddagDosis.antal
 							+ AftenDosis.antal

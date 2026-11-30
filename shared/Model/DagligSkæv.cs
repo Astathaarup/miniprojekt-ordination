@@ -21,9 +21,14 @@ public class DagligSkæv : Ordination {
 		return base.antalDage() * doegnDosis();
 	}
 
-	public override double doegnDosis() {
-		// TODO: Implement!
-        return -1;
+	public override double doegnDosis() { //UNIT TEST
+		double dagligDosis = 0;
+
+		foreach (Dosis dosis in doser) {
+			dagligDosis += dosis.antal;
+		}
+
+		return dagligDosis;
 	}
 
 	public override String getType() {
