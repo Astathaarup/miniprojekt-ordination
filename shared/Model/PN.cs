@@ -16,14 +16,20 @@ public class PN : Ordination {
     /// Returnerer true hvis givesDen er inden for ordinationens gyldighedsperiode og datoen huskes
     /// Returner false ellers og datoen givesDen ignoreres
     /// </summary>
-    public bool givDosis(Dato givesDen) {
-        // TODO: Implement!
+    public bool givDosis(Dato givesDen) { //UNIT TEST
+        if (givesDen.dato >= startDen && givesDen.dato < slutDen) {
+            dates.Add(givesDen);
+            return true;
+        }
         return false;
     }
 
-    public override double doegnDosis() {
-    	// TODO: Implement!
-        return -1;
+    public override double doegnDosis() { //UNIT TEST
+    	if (antalDage() == 0) {
+            return 0;   
+        }
+
+        return samletDosis() / antalDage();
     }
 
 
