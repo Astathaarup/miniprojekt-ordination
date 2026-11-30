@@ -11,14 +11,16 @@ public class DataService
 {
     private OrdinationContext db { get; }
 
-    public DataService(OrdinationContext db) {
+    public DataService(OrdinationContext db)
+    {
         this.db = db;
     }
 
     /// <summary>
     /// Seeder noget nyt data i databasen, hvis det er nødvendigt.
     /// </summary>
-    public void SeedData() {
+    public void SeedData()
+    {
 
         // Patients
         Patient[] patients = new Patient[5];
@@ -61,24 +63,25 @@ public class DataService
 
         Ordination[] ordinationer = new Ordination[6];
         ordinationer[0] = db.Ordinationer.FirstOrDefault()!;
-        if (ordinationer[0] == null) {
+        if (ordinationer[0] == null)
+        {
             Laegemiddel[] lm = db.Laegemiddler.ToArray();
             Patient[] p = db.Patienter.ToArray();
 
-			ordinationer[0] = new PN(new DateTime(2026, 11, 1), new DateTime(2026, 11, 12), 123, lm[1]);
-			ordinationer[1] = new PN(new DateTime(2026, 11, 12), new DateTime(2026, 11, 14), 3, lm[0]);
-			ordinationer[2] = new PN(new DateTime(2026, 11, 20), new DateTime(2026, 11, 25), 5, lm[2]);
-			ordinationer[3] = new PN(new DateTime(2026, 11, 1), new DateTime(2026, 11, 12), 123, lm[1]);
-			ordinationer[4] = new DagligFast(new DateTime(2026, 11, 10), new DateTime(2026, 11, 12), lm[1], 2, 0, 1, 0);
-			ordinationer[5] = new DagligSkæv(new DateTime(2026, 11, 23), new DateTime(2026, 11, 24), lm[2]);
-            
-            ((DagligSkæv) ordinationer[5]).doser = new Dosis[] { 
+            ordinationer[0] = new PN(new DateTime(2026, 11, 1), new DateTime(2026, 11, 12), 123, lm[1]);
+            ordinationer[1] = new PN(new DateTime(2026, 11, 12), new DateTime(2026, 11, 14), 3, lm[0]);
+            ordinationer[2] = new PN(new DateTime(2026, 11, 20), new DateTime(2026, 11, 25), 5, lm[2]);
+            ordinationer[3] = new PN(new DateTime(2026, 11, 1), new DateTime(2026, 11, 12), 123, lm[1]);
+            ordinationer[4] = new DagligFast(new DateTime(2026, 11, 10), new DateTime(2026, 11, 12), lm[1], 2, 0, 1, 0);
+            ordinationer[5] = new DagligSkæv(new DateTime(2026, 11, 23), new DateTime(2026, 11, 24), lm[2]);
+
+            ((DagligSkæv)ordinationer[5]).doser = new Dosis[] {
                 new Dosis(CreateTimeOnly(12, 0, 0), 0.5),
                 new Dosis(CreateTimeOnly(12, 40, 0), 1),
                 new Dosis(CreateTimeOnly(16, 0, 0), 2.5),
-                new Dosis(CreateTimeOnly(18, 45, 0), 3)        
+                new Dosis(CreateTimeOnly(18, 45, 0), 3)
             }.ToList();
-            
+
 
             db.Ordinationer.Add(ordinationer[0]);
             db.Ordinationer.Add(ordinationer[1]);
@@ -100,57 +103,112 @@ public class DataService
         }
     }
 
-    
-    public List<PN> GetPNs() {
+
+    public List<PN> GetPNs()
+    {
         return db.PNs.Include(o => o.laegemiddel).Include(o => o.dates).ToList();
     }
 
-    public List<DagligFast> GetDagligFaste() {
+    public List<DagligFast> GetDagligFaste()
+    {
         return db.DagligFaste
             .Include(o => o.laegemiddel)
             .Include(o => o.MorgenDosis)
             .Include(o => o.MiddagDosis)
-            .Include(o => o.AftenDosis)            
-            .Include(o => o.NatDosis)            
+            .Include(o => o.AftenDosis)
+            .Include(o => o.NatDosis)
             .ToList();
     }
 
-    public List<DagligSkæv> GetDagligSkæve() {
+    public List<DagligSkæv> GetDagligSkæve()
+    {
         return db.DagligSkæve
             .Include(o => o.laegemiddel)
             .Include(o => o.doser)
             .ToList();
     }
 
-    public List<Patient> GetPatienter() {
+    public List<Patient> GetPatienter()
+    {
         return db.Patienter.Include(p => p.ordinationer).ToList();
     }
 
-    public List<Laegemiddel> GetLaegemidler() {
+    public List<Laegemiddel> GetLaegemidler()
+    {
         return db.Laegemiddler.ToList();
     }
 
-    public PN OpretPN(int patientId, int laegemiddelId, double antal, DateTime startDato, DateTime slutDato) {
-        // TODO: Implement!
-        return null!;
+    public PN OpretPN(int patientId, int laegemiddelId, double antal, DateTime startDato, DateTime slutDato)
+    {
+        Patient patient = db.Patienter.Find(patientId)!; //UNIT TEST
+        Laegemiddel laegemiddel = db.Laegemiddler.Find(laegemiddelId)!;
+
+        PN pn = new PN(startDato, slutDato, antal, laegemiddel);
+
+        patient.ordinationer.Add(pn);
+
+        db.Ordinationer.Add(pn);
+        db.SaveChanges();
+
+        return pn;
     }
 
-    public DagligFast OpretDagligFast(int patientId, int laegemiddelId, 
-        double antalMorgen, double antalMiddag, double antalAften, double antalNat, 
-        DateTime startDato, DateTime slutDato) {
+    //UNIT TEST
+    public DagligFast OpretDagligFast(int patientId, int laegemiddelId,
+        double antalMorgen, double antalMiddag, double antalAften, double antalNat,
+        DateTime startDato, DateTime slutDato)
+    {
 
-        // TODO: Implement!
-        return null!;
+        Patient patient = db.Patienter.Find(patientId)!;
+        Laegemiddel laegemiddel = db.Laegemiddler.Find(laegemiddelId)!;
+
+        DagligFast dagligFast = new DagligFast(
+            startDato, slutDato, laegemiddel, antalMorgen, antalMiddag, antalAften, antalNat);
+
+        patient.ordinationer.Add(dagligFast);
+
+        db.Ordinationer.Add(dagligFast);
+        db.SaveChanges();
+
+        return dagligFast;
     }
 
-    public DagligSkæv OpretDagligSkaev(int patientId, int laegemiddelId, Dosis[] doser, DateTime startDato, DateTime slutDato) {
-        // TODO: Implement!
-        return null!;
+    //UNIT TEST
+    public DagligSkæv OpretDagligSkaev(int patientId, int laegemiddelId, Dosis[] doser, DateTime startDato, DateTime slutDato)
+    {
+        Patient patient = db.Patienter.Find(patientId)!;
+        Laegemiddel laegemiddel = db.Laegemiddler.Find(laegemiddelId)!;
+
+        DagligSkæv dagligSkaev = new DagligSkæv(
+            startDato, slutDato, laegemiddel, doser);
+
+        patient.ordinationer.Add(dagligSkaev);
+
+        db.Ordinationer.Add(dagligSkaev);
+        db.SaveChanges();
+
+        return dagligSkaev;
     }
 
-    public string AnvendOrdination(int id, Dato dato) {
-        // TODO: Implement!
-        return null!;
+    //UNIT TEST
+    public string AnvendOrdination(int id, Dato dato)
+    {
+        PN? pn = db.PNs
+          .Include(o => o.dates)
+          .FirstOrDefault(o => o.OrdinationId == id);
+
+        if (pn == null)
+        {
+            return "Ordinationen findes ikke";
+        }
+
+        if (pn.givDosis(dato))
+        {
+            db.SaveChanges();
+            return "Dosis er registreret";
+        }
+
+        return "Datoen er uden for ordinationsperioden";
     }
 
     /// <summary>
@@ -160,9 +218,25 @@ public class DataService
     /// <param name="patient"></param>
     /// <param name="laegemiddel"></param>
     /// <returns></returns>
-	public double GetAnbefaletDosisPerDøgn(int patientId, int laegemiddelId) {
-        // TODO: Implement!
-        return -1;
-	}
-    
+    /// 
+    //UNIT TEST
+	public double GetAnbefaletDosisPerDøgn(int patientId, int laegemiddelId)
+    {
+        Patient patient = db.Patienter.Find(patientId)!;
+        Laegemiddel laegemiddel = db.Laegemiddler.Find(laegemiddelId)!;
+
+        if (patient.vaegt < 25)
+        {
+            return patient.vaegt * laegemiddel.enhedPrKgPrDoegnLet;
+        }
+        else if (patient.vaegt > 120)
+        {
+            return patient.vaegt * laegemiddel.enhedPrKgPrDoegnTung;
+        }
+        else
+        {
+            return patient.vaegt * laegemiddel.enhedPrKgPrDoegnNormal;
+        }
+
+    }
 }
