@@ -35,10 +35,59 @@ public class ServiceTest
 
         Assert.AreEqual(1, service.GetDagligFaste().Count());
 
-        service.OpretDagligFast(patient.PatientId, lm.LaegemiddelId,
+        DagligFast test = service.OpretDagligFast(patient.PatientId, lm.LaegemiddelId,
             2, 2, 1, 0, DateTime.Now, DateTime.Now.AddDays(3));
 
-        Assert.AreEqual(2, service.GetDagligFaste().Count());
+        Assert.AreEqual(5, test.doegnDosis());
+
+                Assert.AreEqual(2, service.GetDagligFaste().Count());
+    }
+
+    [TestMethod]
+    public void OpretDagligSkæv()
+    {
+        Patient patient = service.GetPatienter().First();
+        Laegemiddel lm = service.GetLaegemidler().First();
+
+        int antalFoer = service.GetDagligSkæve().Count();
+
+        Dosis[] doser = new Dosis[]
+        {
+        new Dosis(new DateTime(2026, 12, 4, 8, 0, 0), 2),
+        new Dosis(new DateTime(2026, 12, 4, 12, 0, 0), 2),
+        new Dosis(new DateTime(2026, 12, 4, 18, 0, 0), 1)
+        };
+
+        DagligSkæv test = service.OpretDagligSkaev(
+            patient.PatientId,
+            lm.LaegemiddelId,
+            doser,
+            DateTime.Today,
+            DateTime.Today.AddDays(3));
+
+        Assert.AreEqual(5.0, test.doegnDosis());
+
+        Assert.AreEqual(antalFoer + 1, service.GetDagligSkæve().Count());
+    }
+
+    [TestMethod]
+    public void OpretPN()
+    {
+        Patient patient = service.GetPatienter().First();
+        Laegemiddel lm = service.GetLaegemidler().First();
+
+        int antalFoer = service.GetPNs().Count();
+
+        PN test = service.OpretPN(
+            patient.PatientId,
+            lm.LaegemiddelId,
+            2,
+            DateTime.Today,
+            DateTime.Today.AddDays(3));
+
+        Assert.AreEqual(0.0, test.doegnDosis());
+
+        Assert.AreEqual(antalFoer + 1, service.GetPNs().Count());
     }
 
     [TestMethod]
